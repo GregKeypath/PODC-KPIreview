@@ -486,6 +486,11 @@ h1{font-size:27px;background:linear-gradient(90deg,#e23950,#fd7a3a 30%,#6a5be0 7
 .vhead h2::before{width:auto;height:auto;background:none;box-shadow:none;border-radius:0;font-size:28px;display:inline-block;animation:bob 3s ease-in-out infinite}
 .msec.tp .vhead h2::before{content:"💬"}.msec.act .vhead h2::before{content:"✅"}.msec.mn .vhead h2::before{content:"📝"}.msec.park .vhead h2::before{content:"💡"}
 .msec.rr .vhead h2::before{content:"🚨"}
+.navi[data-go=focus] i::before{content:"🎯"}.msec.focus .vhead h2::before{content:"🎯"}
+.focus-cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+.fcard{min-height:130px;justify-content:center;align-items:flex-start;gap:10px}
+.fcard .fnum{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff;font-family:var(--display);font-weight:700;font-size:18px}
+.msec .fcard h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink,#1d1d2b);text-transform:none;letter-spacing:0}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-6deg)}}
 .stat .l::before{margin-right:4px}
 .stat.flag .l::before{content:"🚩"}.stat.watch .l::before{content:"👀"}.stat.ok .l::before{content:"🌟"}.stat.plan .l::before{content:"📋"}
@@ -564,6 +569,8 @@ details.adone .cards{margin-top:8px}
 
 <div class="shell">
   <nav class="side" id="side" aria-label="Sections">
+    <p class="side-label">2027</p>
+    <button class="navi" data-go="focus" style="--nc:var(--exc)"><i></i>2027 focus<b></b></button>
     <p class="side-label">Catch-up</p>
     <button class="navi" data-go="tp" style="--nc:var(--blue)"><i></i>Talking points<b></b></button>
     <button class="navi" data-go="act" style="--nc:var(--green)"><i></i>Actions<b></b></button>
@@ -576,6 +583,14 @@ details.adone .cards{margin-top:8px}
     <button class="navi" data-go="kpi" style="--nc:var(--navy)"><i></i>KPI review<b></b></button>
   </nav>
   <main class="main">
+    <section class="mview msec focus" id="view-focus" data-view="focus" hidden>
+      <div class="vhead"><h2>2027 focus</h2><p>Our three focuses for 2027.</p></div>
+      <div class="cards focus-cards">
+        <div class="card fcard" style="--cc:var(--blue);--cbg:#e3edff"><span class="fnum">1</span><h3>Delegation</h3></div>
+        <div class="card fcard" style="--cc:var(--green);--cbg:#dcf6ea"><span class="fnum">2</span><h3>Change Management</h3></div>
+        <div class="card fcard" style="--cc:var(--orange);--cbg:#ffead9"><span class="fnum">3</span><h3>Monitor Effectiveness</h3></div>
+      </div>
+    </section>
     <section class="mview msec tp" id="view-tp" data-view="tp"></section>
     <section class="mview msec act" id="view-act" data-view="act" hidden></section>
     <section class="mview msec mn" id="view-mn" data-view="mn" hidden></section>
