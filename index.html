@@ -78,7 +78,7 @@ h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balan
 .phead h2{margin:0;font-size:15px;font-weight:600;color:var(--pci);background:var(--pc);border-radius:999px;padding:6px 16px}
 .phead .cnt{color:var(--muted);font-size:13px}
 .tablewrap{overflow-x:auto;position:relative;background:var(--panel);border-radius:16px;box-shadow:var(--shadow);border-top:5px solid var(--pc)}
-table{border-collapse:collapse;width:100%;min-width:1250px;table-layout:fixed}
+table{border-collapse:collapse;width:100%;min-width:1330px;table-layout:fixed}
 col.c-name{width:140px}col.c-days{width:64px}col.c-calls{width:98px}col.c-uniq{width:78px}col.c-kpi{width:92px}col.c-st{width:110px}col.c-plan{width:84px}
 th,td{padding:10px 10px;text-align:left;vertical-align:middle}
 thead th{position:sticky;z-index:3;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--pcs);line-height:1.3}
@@ -92,18 +92,18 @@ thead tr.grp th.g-rev{background:var(--rev-tint);color:var(--ok)}
 thead tr.grp th:first-child{border-top-left-radius:11px}
 thead tr.grp th:last-child{border-top-right-radius:11px}
 thead tr.cols th:nth-child(n+2):nth-child(-n+8){background:var(--act-tint)}
-thead tr.cols th:nth-child(n+9):nth-child(-n+12){background:var(--kpi-tint)}
-thead tr.cols th:nth-child(n+13){background:var(--rev-tint)}
+thead tr.cols th:nth-child(n+9):nth-child(-n+13){background:var(--kpi-tint)}
+thead tr.cols th:nth-child(n+14){background:var(--rev-tint)}
 thead th + th,tbody tr.main td + td{border-left:1px solid var(--line)}
-thead tr.grp th + th,thead tr.cols th:nth-child(2),thead tr.cols th:nth-child(9),thead tr.cols th:nth-child(13),tbody tr.main td:nth-child(2),tbody tr.main td:nth-child(9),tbody tr.main td:nth-child(13){border-left:2px solid var(--divider)}
-tbody tr.main td:nth-child(n+9):nth-child(-n+12){background:var(--kpi-tint)}
+thead tr.grp th + th,thead tr.cols th:nth-child(2),thead tr.cols th:nth-child(9),thead tr.cols th:nth-child(14),tbody tr.main td:nth-child(2),tbody tr.main td:nth-child(9),tbody tr.main td:nth-child(14){border-left:2px solid var(--divider)}
+tbody tr.main td:nth-child(n+9):nth-child(-n+13){background:var(--kpi-tint)}
 tbody tr.alt td{background:var(--alt)}
-tbody tr.main.alt td:nth-child(n+9):nth-child(-n+12){background:var(--kpi-tint)}
+tbody tr.main.alt td:nth-child(n+9):nth-child(-n+13){background:var(--kpi-tint)}
 tbody tr.main td.name{position:sticky;left:0;z-index:1;background:var(--panel)}
 tbody tr.leave td{opacity:.6}
 tbody tr.leave td.name::after{content:" (on leave)";font-weight:400;color:var(--muted);font-size:12px}
 tbody tr.main.alt td.name{background:var(--alt)}
-@media (min-width:1320px){.tablewrap{overflow:visible}}
+@media (min-width:1400px){.tablewrap{overflow:visible}}
 tbody tr.main:first-child td{border-top:0}
 tbody tr.detail td,tbody tr.crow td{padding-top:0;padding-bottom:12px}
 td.name{font-weight:600}
@@ -929,7 +929,7 @@ async function load(quiet){
 function rec(wk, a){ return ((all[wk] || {})[key(a.name)]) || {}; }
 function cmts(wk, k){ return ((comments[wk] || {})[k] || []).slice().sort((x, y) => String(x.at).localeCompare(String(y.at))); }
 
-function hasData(r){ return ['days','attempts','vcita','unique','att','con','t12','sts','emails','winbacks','notes'].some(k => r[k] !== undefined && r[k] !== '' && r[k] !== null); }
+function hasData(r){ return ['days','attempts','vcita','unique','att','con','t12','sts','emails','enrol','winbacks','notes'].some(k => r[k] !== undefined && r[k] !== '' && r[k] !== null); }
 
 function tier(k, v){ if(v === null) return ''; const t = KPI[k]; return v < t.floor ? 'tlred' : v > t.ceil ? 'tlgreen' : 'tlamber'; }
 
@@ -1009,11 +1009,11 @@ function streak(a){
 const LABEL = {flag:'Flag', watch:'Watch', ok:'On track', part:'Incomplete', none:'No data', leave:'On leave'};
 const wkDate = w => { const [y, m, d] = w.split('-').map(Number); return fmt(new Date(y, m-1, d)); };
 
-const COLS = `<colgroup><col class="c-name"><col class="c-days"><col class="c-calls"><col class="c-calls"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-kpi"><col class="c-kpi"><col class="c-kpi"><col class="c-uniq"><col class="c-st"><col class="c-plan"></colgroup>`;
+const COLS = `<colgroup><col class="c-name"><col class="c-days"><col class="c-calls"><col class="c-calls"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-kpi"><col class="c-kpi"><col class="c-kpi"><col class="c-uniq"><col class="c-uniq"><col class="c-st"><col class="c-plan"></colgroup>`;
 const HEAD = p => `<thead><tr class="grp">
   <th class="g-who"><span class="chip ${p.id}">${p.book}</span></th>
   <th colspan="7" class="g-act">This week&rsquo;s activity</th>
-  <th colspan="4" class="g-kpi">FY27 KPIs</th>
+  <th colspan="5" class="g-kpi">FY27 KPIs</th>
   <th colspan="2" class="g-rev">Review</th>
 </tr><tr class="cols">
   <th>Adviser</th>
@@ -1027,6 +1027,7 @@ const HEAD = p => `<thead><tr class="grp">
   <th>Attempted<small>60-day, min 80%</small></th>
   <th>Unique contact<small>60-day, min 45%</small></th>
   <th>T1 to T2<small>min 75%</small></th>
+  <th>New enrolments<small>this week</small></th>
   <th>Winbacks<small>this week</small></th>
   <th>Status</th>
   <th>Success plan</th>
@@ -1066,11 +1067,12 @@ function rowHtml(a, k, r, res, st, wk, i){
     <td><span class="f rate ${rateCls(r)}">${rate(r) === null ? '<span class="pct">n/a</span>' : rate(r) + '<span class="pct">%</span>'}</span>${wkl(rate(r), rate(prev))}</td>
     <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="emails" value="${esc(r.emails)}"></span>${wk2('emails')}</td>
     <td>${kpi('att')}${tgtLine(num(r.att), KPI.att.floor)}${wk2('att')}</td><td>${kpi('con')}${tgtLine(num(r.con), KPI.con.floor)}${wk2('con')}</td><td>${kpi('t12')}${tgtLine(num(r.t12), KPI.t12.floor)}${wk2('t12')}</td>
+    <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="enrol" value="${esc(r.enrol)}"></span>${wk2('enrol')}</td>
     <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="winbacks" value="${esc(r.winbacks)}"></span>${wk2('winbacks')}</td>
     <td><span class="pill ${status}">${LABEL[status]}</span>${sub ? `<span class="streak">${sub}</span>` : ''}</td>
     <td><label class="planbox"><input type="checkbox" data-f="plan" ${r.plan ? 'checked' : ''}> Needed</label></td>
   </tr>
-  <tr class="detail${alt}" data-row="${k}"><td></td><td colspan="11" class="notescell">${taggedHtml(wk, k)}<div class="thread">
+  <tr class="detail${alt}" data-row="${k}"><td></td><td colspan="12" class="notescell">${taggedHtml(wk, k)}<div class="thread">
       ${r.notes ? `<div class="cm legacy"><span class="av" style="--av:var(--faint)">N</span><div class="cline"><b>Earlier note</b><span class="cmt">${esc(r.notes)}</span></div><button class="cdel" data-clearnote="1" aria-label="Remove note">Remove</button></div>` : ''}
       ${list.map(c => `<div class="cm"><span class="av" style="--av:${avColour(c.by)}">${esc(initials(c.by))}</span><div class="cline"><b>${esc(c.by)}</b><span class="when">${esc(when(c.at))}</span><span class="cmt">${esc(c.text)}</span></div>${c.by === me ? `<button class="cdel" data-del="${esc(c.id)}" aria-label="Remove note">Remove</button>` : ''}</div>`).join('')}
       <div class="cnew"><input class="txt" type="text" data-f="cdraft" placeholder="${me ? 'Add a note, risk or action' : 'Choose your name at the top to add notes'}" value="${esc(drafts[k] || '')}"><button class="cpost ${(drafts[k] || '').trim() ? 'has' : ''}" data-post="${k}">Post</button></div>
