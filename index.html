@@ -78,8 +78,8 @@ h1{font-size:28px;font-weight:700;letter-spacing:-.02em;margin:0;text-wrap:balan
 .phead h2{margin:0;font-size:15px;font-weight:600;color:var(--pci);background:var(--pc);border-radius:999px;padding:6px 16px}
 .phead .cnt{color:var(--muted);font-size:13px}
 .tablewrap{overflow-x:auto;position:relative;background:var(--panel);border-radius:16px;box-shadow:var(--shadow);border-top:5px solid var(--pc)}
-table{border-collapse:collapse;width:100%;min-width:1224px;table-layout:fixed}
-col.c-name{width:128px}col.c-days{width:58px}col.c-calls{width:104px}col.c-uniq{width:70px}col.c-kpi{width:86px}col.c-st{width:104px}col.c-plan{width:78px}
+table{border-collapse:collapse;width:100%;min-width:1100px;table-layout:fixed}
+col.c-name{width:108px}col.c-days{width:52px}col.c-calls{width:94px}col.c-uniq{width:62px}col.c-kpi{width:66px}col.c-st{width:112px}col.c-plan{width:84px}
 th,td{padding:10px 10px;text-align:left;vertical-align:middle}
 thead th{position:sticky;z-index:3;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);background:var(--pcs);line-height:1.3}
 thead th small{display:block;text-transform:none;letter-spacing:0;color:var(--muted);font-weight:400;font-size:11px;margin-top:2px;opacity:.8}
@@ -104,7 +104,14 @@ tbody tr.leave td{opacity:.6}
 tbody tr.leave td.name::after{content:" (on leave)";font-weight:400;color:var(--muted);font-size:12px}
 tbody tr.main.alt td.name{background:var(--alt)}
 .tablewrap.fits{overflow:visible}
-tbody tr.main td:nth-child(3) input.num,tbody tr.main td:nth-child(4) input.num{width:46px}
+tbody tr.main td{vertical-align:top;padding-left:6px;padding-right:6px}
+tbody tr.main td.name{padding-left:12px;vertical-align:middle}
+tbody tr.main input.num{width:100%;max-width:58px;padding:6px}
+.dl i{display:block;margin:0 0 2px}
+thead tr:nth-child(2) th{hyphens:auto;padding-left:5px;padding-right:3px;font-size:10px;letter-spacing:0}
+tbody tr.main .f.rate{padding:6px 4px;font-size:12px;gap:1px;min-width:0}
+tbody tr.main .planbox{font-size:12px;gap:4px}
+tbody tr.main td:nth-child(3) input.num,tbody tr.main td:nth-child(4) input.num{width:44px}
 tbody tr.main td:nth-child(3) .f,tbody tr.main td:nth-child(4) .f{gap:4px;white-space:nowrap}
 .wrap{grid-template-columns:minmax(0,1fr)}
 .wrap > *,#partners,#partners > section,.partner > *,.tablewrap{min-width:0}
@@ -1047,7 +1054,7 @@ const HEAD = p => `<thead><tr class="grp">
   <th>Attempted<small>60-day, min 80%</small></th>
   <th>Unique contact<small>60-day, min 45%</small></th>
   <th>T1 to T2<small>min 75%</small></th>
-  <th>New enrolments<small>this week</small></th>
+  <th>New enrol&shy;ments<small>this week</small></th>
   <th>Winbacks<small>this week</small></th>
   <th>Status</th>
   <th>Success plan</th>
