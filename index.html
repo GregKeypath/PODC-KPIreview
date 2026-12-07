@@ -14,7 +14,7 @@
   --hero-ink:#24262b;--hero-glass:#f3f2ee;--hero-glass-hover:#e9e6df;--hero-muted:#61656d;
   --unsw:#f2b705;--unsw-ink:#4a3500;--unsw-soft:#fff6d6;--mbs:#0b5cb0;--mbs-ink:#ffffff;--mbs-soft:#e5effb;
   --flag:#e23950;--flag-bg:#ffe9ec;--watch:#a67c00;--watch-bg:#fff3bf;--ok:#17a673;--ok-bg:#e3f8ef;--exc:#6a5be0;--exc-bg:#efedff;
-  --act-tint:#f5f7fb;--kpi-tint:#f8f6fd;--rev-tint:#f3f9f5;--alt:#fbfaf8;--divider:#e0ddd5;
+  --act-tint:#f5f7fb;--kpi-tint:#f8f6fd;--out-tint:#fdf7f0;--rev-tint:#f3f9f5;--alt:#fbfaf8;--divider:#e0ddd5;
   --ovr:#3d68cc;--ovr-bg:#e9e8fc;--plan:#0b5cb0;--plan-bg:#e5effb;--none:#7d89a1;--none-bg:#eff2f8;
   --shadow:0 1px 2px rgba(36,38,43,.05);
   --sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--display:"Bricolage Grotesque","DM Sans",system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
@@ -89,16 +89,20 @@ thead tr.cols th{top:30px;border-bottom:2px solid var(--divider);box-shadow:0 2p
 thead tr.grp th.g-act{background:var(--act-tint);color:var(--navy)}
 thead tr.grp th.g-kpi{background:var(--kpi-tint);color:var(--exc)}
 thead tr.grp th.g-rev{background:var(--rev-tint);color:var(--ok)}
+thead tr.grp th.g-out{background:var(--out-tint);color:var(--orange)}
 thead tr.grp th:first-child{border-top-left-radius:11px}
 thead tr.grp th:last-child{border-top-right-radius:11px}
-thead tr.cols th:nth-child(n+2):nth-child(-n+8){background:var(--act-tint)}
-thead tr.cols th:nth-child(n+9):nth-child(-n+13){background:var(--kpi-tint)}
+thead tr.cols th:nth-child(n+2):nth-child(-n+7){background:var(--act-tint)}
+thead tr.cols th:nth-child(n+8):nth-child(-n+10){background:var(--kpi-tint)}
+thead tr.cols th:nth-child(n+11):nth-child(-n+13){background:var(--out-tint)}
 thead tr.cols th:nth-child(n+14){background:var(--rev-tint)}
 thead th + th,tbody tr.main td + td{border-left:1px solid var(--line)}
-thead tr.grp th + th,thead tr.cols th:nth-child(2),thead tr.cols th:nth-child(9),thead tr.cols th:nth-child(14),tbody tr.main td:nth-child(2),tbody tr.main td:nth-child(9),tbody tr.main td:nth-child(14){border-left:2px solid var(--divider)}
-tbody tr.main td:nth-child(n+9):nth-child(-n+13){background:var(--kpi-tint)}
+thead tr.grp th + th,thead tr.cols th:nth-child(2),thead tr.cols th:nth-child(8),thead tr.cols th:nth-child(11),thead tr.cols th:nth-child(14),tbody tr.main td:nth-child(2),tbody tr.main td:nth-child(8),tbody tr.main td:nth-child(11),tbody tr.main td:nth-child(14){border-left:2px solid var(--divider)}
+tbody tr.main td:nth-child(n+8):nth-child(-n+10){background:var(--kpi-tint)}
+tbody tr.main td:nth-child(n+11):nth-child(-n+13){background:var(--out-tint)}
 tbody tr.alt td{background:var(--alt)}
-tbody tr.main.alt td:nth-child(n+9):nth-child(-n+13){background:var(--kpi-tint)}
+tbody tr.main.alt td:nth-child(n+8):nth-child(-n+10){background:var(--kpi-tint)}
+tbody tr.main.alt td:nth-child(n+11):nth-child(-n+13){background:var(--out-tint)}
 tbody tr.main td.name{position:sticky;left:0;z-index:1;background:var(--panel)}
 tbody tr.leave td{opacity:.6}
 tbody tr.leave td.name::after{content:" (on leave)";font-weight:400;color:var(--muted);font-size:12px}
@@ -1036,11 +1040,12 @@ function streak(a){
 const LABEL = {flag:'Flag', watch:'Watch', ok:'On track', part:'Incomplete', none:'No data', leave:'On leave'};
 const wkDate = w => { const [y, m, d] = w.split('-').map(Number); return fmt(new Date(y, m-1, d)); };
 
-const COLS = `<colgroup><col class="c-name"><col class="c-days"><col class="c-calls"><col class="c-calls"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-kpi"><col class="c-kpi"><col class="c-kpi"><col class="c-uniq"><col class="c-uniq"><col class="c-st"><col class="c-plan"></colgroup>`;
+const COLS = `<colgroup><col class="c-name"><col class="c-days"><col class="c-calls"><col class="c-calls"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-kpi"><col class="c-kpi"><col class="c-kpi"><col class="c-uniq"><col class="c-uniq"><col class="c-uniq"><col class="c-st"><col class="c-plan"></colgroup>`;
 const HEAD = p => `<thead><tr class="grp">
   <th class="g-who"><span class="chip ${p.id}">${p.book}</span></th>
-  <th colspan="7" class="g-act">This week&rsquo;s activity</th>
-  <th colspan="5" class="g-kpi">FY27 KPIs</th>
+  <th colspan="6" class="g-act">This week&rsquo;s activity</th>
+  <th colspan="3" class="g-kpi">FY27 KPIs</th>
+  <th colspan="3" class="g-out">Outcomes</th>
   <th colspan="2" class="g-rev">Review</th>
 </tr><tr class="cols">
   <th>Adviser</th>
@@ -1050,10 +1055,10 @@ const HEAD = p => `<thead><tr class="grp">
   <th>Total STS<small>${tg(p).sts / 5}+ a day covers calls</small></th>
   <th>Unique<small>contacts</small></th>
   <th>Contact rate<small>min 45%</small></th>
-  <th>Emails<small>sent</small></th>
   <th>Attempted<small>60-day, min 80%</small></th>
   <th>Unique contact<small>60-day, min 45%</small></th>
   <th>T1 to T2<small>min 75%</small></th>
+  <th>Emails<small>sent</small></th>
   <th>New enrol&shy;ments<small>this week</small></th>
   <th>Winbacks<small>this week</small></th>
   <th>Status</th>
@@ -1092,8 +1097,8 @@ function rowHtml(a, k, r, res, st, wk, i){
     <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="sts" value="${esc(r.sts)}"></span>${wk2('sts')}</td>
     <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="unique" value="${esc(r.unique)}"></span>${wk2('unique')}</td>
     <td><span class="f rate ${rateCls(r)}">${rate(r) === null ? '<span class="pct">n/a</span>' : rate(r) + '<span class="pct">%</span>'}</span>${wkl(rate(r), rate(prev))}</td>
-    <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="emails" value="${esc(r.emails)}"></span>${wk2('emails')}</td>
     <td>${kpi('att')}${tgtLine(num(r.att), KPI.att.floor)}${wk2('att')}</td><td>${kpi('con')}${tgtLine(num(r.con), KPI.con.floor)}${wk2('con')}</td><td>${kpi('t12')}${tgtLine(num(r.t12), KPI.t12.floor)}${wk2('t12')}</td>
+    <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="emails" value="${esc(r.emails)}"></span>${wk2('emails')}</td>
     <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="enrol" value="${esc(r.enrol)}"></span>${wk2('enrol')}</td>
     <td><span class="f"><input class="num" type="text" inputmode="numeric" autocomplete="off" data-f="winbacks" value="${esc(r.winbacks)}"></span>${wk2('winbacks')}</td>
     <td><span class="pill ${status}">${LABEL[status]}</span>${sub ? `<span class="streak">${sub}</span>` : ''}</td>
