@@ -903,7 +903,9 @@ async function init(){
     return;
   }
   load();
-  setInterval(() => { if(!typing() && document.visibilityState === 'visible') load(true); }, 60000);
+  setInterval(() => { if(document.visibilityState === 'visible') load(true); }, 45000);
+  document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'visible') load(true); });
+  window.addEventListener('focus', () => load(true));
 }
 
 function subscribe(){
@@ -937,6 +939,12 @@ async function load(quiet){
     const [r, c, m, rk, pk] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'})]);
     if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok) throw new Error('load');
     const next = (await r.json()) || {};
+    if(quiet && typing()){
+      const [raw0, m0, rk0, pk0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json()]);
+      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}]);
+      if(dataSig !== null && sig0 !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
+      return;
+    }
     pending.forEach(id => { const [wk, k] = id.split('|'); if(all[wk] && all[wk][k]) (next[wk] = next[wk] || {})[k] = all[wk][k]; });
     all = next;
     const raw = (await c.json()) || {};
