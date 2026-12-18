@@ -883,6 +883,8 @@ function setSave(t, err){ const el = document.getElementById('save'); el.textCon
 
 let store = null, unsub = null, cunsub = null;
 const pending = new Set();
+const dirtyF = {};
+const markF = (id, ...fs) => { const s = dirtyF[id] = dirtyF[id] || new Set(); fs.forEach(f => s.add(f)); };
 const chains = {};
 let dirty = false;
 
@@ -945,7 +947,7 @@ async function load(quiet){
       if(dataSig !== null && sig0 !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
       return;
     }
-    pending.forEach(id => { const [wk, k] = id.split('|'); if(all[wk] && all[wk][k]) (next[wk] = next[wk] || {})[k] = all[wk][k]; });
+    pending.forEach(id => { const [wk, k] = id.split('|'); if(all[wk] && all[wk][k]){ const loc = all[wk][k], fs = dirtyF[id]; const mine = {}; (fs ? [...fs] : Object.keys(loc)).forEach(f => { if(loc[f] !== undefined) mine[f] = loc[f]; }); (next[wk] = next[wk] || {})[k] = Object.assign({}, (next[wk] || {})[k], mine); } });
     all = next;
     const raw = (await c.json()) || {};
     const cm = {};
@@ -1142,7 +1144,7 @@ function bind(sec){
   });
   sec.querySelectorAll('[data-toggle]').forEach(b => b.onclick = () => { const k = b.dataset.toggle; openC.has(k) ? openC.delete(k) : openC.add(k); if(openC.has(k)) focusNext = {k, f:'cdraft'}; render(); });
   sec.querySelectorAll('[data-post]').forEach(b => b.onclick = () => postComment(b.dataset.post));
-  sec.querySelectorAll('[data-clearnote]').forEach(b => b.onclick = () => { const k = b.closest('tr').dataset.row, wk = iso(week); all[wk][k].notes = ''; pending.add(wk + '|' + k); setSave('Saving...'); persist(wk, k); render(); });
+  sec.querySelectorAll('[data-clearnote]').forEach(b => b.onclick = () => { const k = b.closest('tr').dataset.row, wk = iso(week); all[wk][k].notes = ''; pending.add(wk + '|' + k); markF(wk + '|' + k, 'notes'); setSave('Saving...'); persist(wk, k); render(); });
   sec.querySelectorAll('[data-openmeet]').forEach(b => b.onclick = () => setView(b.dataset.go));
   sec.querySelectorAll('[data-del]').forEach(b => b.onclick = () => deleteComment(b.closest('tr').dataset.row, b.dataset.del));
 }
@@ -1246,6 +1248,8 @@ function onEdit(k, el){
   setSave('Saving...');
   const id = wk + '|' + k;
   pending.add(id);
+  markF(id, f);
+  if(f === 'override') markF(id, 'ovBy');
   clearTimeout(timers[id]);
   timers[id] = setTimeout(() => persist(wk, k), 600);
 }
@@ -1259,12 +1263,18 @@ async function persist(wk, k){
       .catch(e => setSave(e && e.code === 'invalid_argument' ? 'You have view-only access' : 'Not saved', true));
     return;
   }
+  const fs = [...(dirtyF[id] || [])];
+  delete dirtyF[id];
+  if(!fs.length){ pending.delete(id); return; }
+  const rec0 = all[wk][k] || {};
+  const body = {};
+  fs.forEach(f => { body[f] = rec0[f] === undefined ? null : rec0[f]; });
   try{
-    const r = await fetch(`${DB}/${wk}/${k}.json`, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(all[wk][k])});
+    const r = await fetch(`${DB}/${wk}/${k}.json`, {method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
     if(!r.ok) throw new Error(r.status);
-    pending.delete(id);
+    if(!dirtyF[id]) pending.delete(id);
     setSave('Saved');
-  }catch(e){ setSave('Not saved', true); }
+  }catch(e){ markF(id, ...fs); setSave('Not saved', true); }
 }
 
 async function postComment(k){
