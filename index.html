@@ -498,6 +498,9 @@ h1{font-size:27px;background:linear-gradient(90deg,#e23950,#fd7a3a 30%,#6a5be0 7
 .msec.tp .vhead h2::before{content:"💬"}.msec.act .vhead h2::before{content:"✅"}.msec.mn .vhead h2::before{content:"📝"}.msec.park .vhead h2::before{content:"💡"}
 .msec.rr .vhead h2::before{content:"🚨"}
 .navi[data-go=focus] i::before{content:"🎯"}.msec.focus .vhead h2::before{content:"🎯"}
+.navi[data-go=hand] i::before{content:"📌"}.msec.hand .vhead h2::before{content:"📌"}
+.mview.hand{--mc:var(--red)}
+.hcards{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
 .focus-cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .fcard{min-height:130px;justify-content:center;align-items:flex-start;gap:10px}
 .fcard .fnum{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff;font-family:var(--display);font-weight:700;font-size:18px}
@@ -580,6 +583,8 @@ details.adone .cards{margin-top:8px}
 
 <div class="shell">
   <nav class="side" id="side" aria-label="Sections">
+    <p class="side-label">On leave</p>
+    <button class="navi" data-go="hand" style="--nc:var(--red)"><i></i>EOY Handover<b></b></button>
     <p class="side-label">2027</p>
     <button class="navi" data-go="focus" style="--nc:var(--exc)"><i></i>2027 focus<b></b></button>
     <p class="side-label">Catch-up</p>
@@ -602,6 +607,7 @@ details.adone .cards{margin-top:8px}
         <div class="card fcard" style="--cc:var(--orange);--cbg:#ffead9"><span class="fnum">3</span><h3>Monitor Effectiveness</h3></div>
       </div>
     </section>
+    <section class="mview msec hand" id="view-hand" data-view="hand" hidden></section>
     <section class="mview msec tp" id="view-tp" data-view="tp"></section>
     <section class="mview msec act" id="view-act" data-view="act" hidden></section>
     <section class="mview msec mn" id="view-mn" data-view="mn" hidden></section>
@@ -719,6 +725,69 @@ function bindPark(body){
     h.addEventListener('input', () => { const id = h.dataset.ptitle; if(!park[id]) return; park[id].title = h.textContent.trim(); clearTimeout(rTimers['p' + id]); rTimers['p' + id] = setTimeout(() => patch(id, {title:park[id].title, editedBy:me || '', editedAt:new Date().toISOString()}), 700); });
   });
   body.querySelectorAll('[data-pedit]').forEach(ed => ed.addEventListener('input', () => { const id = ed.dataset.pedit; if(!park[id]) return; park[id].text = valOf(ed); clearTimeout(rTimers['pe' + id]); rTimers['pe' + id] = setTimeout(() => patch(id, {text:park[id].text, editedBy:me || '', editedAt:new Date().toISOString()}), 700); }));
+}
+const DBH = ROOT + '/podc_handover';
+let hand = {};
+const hdraft = {};
+function handItems(){ return Object.entries(hand || {}).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => Object.assign({id}, v)).sort((x, y) => String(y.at).localeCompare(String(x.at))); }
+function handCard(i){
+  const c = catOf(i.cat);
+  return `<article class="card cat-${c.id}">
+    <div class="ch"><span class="cic">${catIcon(c)}</span><select class="ccat" data-hcat="${esc(i.id)}" aria-label="Category">${catOpts(c.id)}</select>${i.by === me ? `<button class="mdel" data-hdel="${esc(i.id)}" aria-label="Remove update">Remove</button>` : ''}</div>
+    <h3 class="ctitle" contenteditable="true" data-htitle="${esc(i.id)}" data-ph="Add a title">${esc(i.title || '')}</h3>
+    <div class="cbody">${richEdit(i.text, `<textarea rows="1" data-hedit="${esc(i.id)}" aria-label="Update details" placeholder="Add details"></textarea>`)}</div>
+    <div class="cby">${esc(String(i.by || '').split(' ')[0])} &middot; ${esc(when(i.at))}${i.editedBy ? ` &middot; edited by ${esc(String(i.editedBy).split(' ')[0])}` : ''}</div>
+  </article>`;
+}
+function handHtml(){
+  const list = handItems(), c = catOf(hdraft.cat);
+  return `<div class="vhead"><h2>EOY Handover</h2><p>Updates for Carms while she is on leave, newest first. <span class="vweek">${list.length} ${list.length === 1 ? 'update' : 'updates'}</span></p></div>
+    ${me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>'}
+    <div class="madd newcard cat-${c.id}" data-hand="1">
+      <div class="nrow"><span class="cic">${catIcon(c)}</span><select class="mcat" aria-label="Category">${catOpts(c.id)}</select><input class="ntitle" type="text" placeholder="What is the update?" value="${esc(hdraft.title || '')}"></div>
+      <textarea rows="3" class="mnew" placeholder="Details (optional). Press Enter for a new line, or start a line with - for dot points.">${esc(hdraft.text || '')}</textarea>
+      <div class="mrow"><span class="mhint">Stays here, not linked to a week.</span><button class="madd-btn">Add update</button></div>
+    </div>
+    <div class="cards hcards">${list.length ? list.map(handCard).join('') : '<div class="mempty">No updates yet. Carms can switch off 🏖️</div>'}</div>`;
+}
+async function handSave(method, path, body){
+  const r = await fetch(`${DBH}${path}.json`, {method, headers:{'Content-Type':'application/json'}, body:body ? JSON.stringify(body) : undefined});
+  if(!r.ok) throw new Error(r.status);
+  return method === 'POST' ? r.json() : null;
+}
+async function handAdd(){
+  const title = String(hdraft.title || '').trim(), text = String(hdraft.text || '').trim();
+  if(!title && !text) return;
+  if(!me){ setSave('Choose your name first', true); document.getElementById('me').focus(); return; }
+  const item = {title, text, cat:catOf(hdraft.cat).id, by:me, at:new Date().toISOString()};
+  try{
+    const {name} = await handSave('POST', '', item);
+    hand[name] = item;
+    Object.keys(hdraft).forEach(k => delete hdraft[k]);
+    setSave('Update added');
+    if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    renderMeet();
+  }catch(e){ setSave('Not added', true); }
+}
+function bindHand(body){
+  const box = body.querySelector('[data-hand]');
+  const ti = box.querySelector('.ntitle'), ta = box.querySelector('.mnew'), cat = box.querySelector('.mcat');
+  fit(ta);
+  ti.addEventListener('input', () => { hdraft.title = ti.value; });
+  ti.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); ta.focus(); } });
+  ta.addEventListener('input', () => { hdraft.text = ta.value; fit(ta); });
+  cat.addEventListener('change', () => { hdraft.cat = cat.value; const c = catOf(cat.value); box.className = `madd newcard cat-${c.id}`; box.querySelector('.cic').innerHTML = catIcon(c); });
+  box.querySelector('.madd-btn').onclick = handAdd;
+  const patch = (id, p) => { if(!hand[id]) return Promise.resolve(); Object.assign(hand[id], p); setSave('Saving...'); return handSave('PATCH', '/' + id, p).then(() => setSave('Saved')).catch(() => setSave('Not saved', true)); };
+  const later = (id, f, v) => { if(!hand[id]) return; hand[id][f] = v; setSave('Saving...'); const t = 'h' + f + id; clearTimeout(rTimers[t]); rTimers[t] = setTimeout(() => patch(id, {[f]:v, editedBy:me || '', editedAt:new Date().toISOString()}), 700); };
+  body.querySelectorAll('[data-hcat]').forEach(s => s.onchange = () => { s.blur(); patch(s.dataset.hcat, {cat:s.value}).then(renderMeet); });
+  body.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => { const id = b.dataset.hdel; ['title', 'text'].forEach(f => clearTimeout(rTimers['h' + f + id])); handSave('DELETE', '/' + id).then(() => { delete hand[id]; setSave('Update removed'); renderMeet(); }).catch(() => setSave('Could not remove', true)); });
+  body.querySelectorAll('[data-htitle]').forEach(h => {
+    h.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); h.blur(); } });
+    h.addEventListener('paste', e => { e.preventDefault(); e.stopImmediatePropagation(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ')); }, true);
+    h.addEventListener('input', () => later(h.dataset.htitle, 'title', h.textContent.trim()));
+  });
+  body.querySelectorAll('[data-hedit]').forEach(ed => ed.addEventListener('input', () => later(ed.dataset.hedit, 'text', valOf(ed))));
 }
 const DBR = ROOT + '/weekly_risk';
 const RHEADS = [
@@ -938,12 +1007,12 @@ async function load(quiet){
   if(store){ render(); return; }
   if(!quiet) setSave('Loading...');
   try{
-    const [r, c, m, rk, pk] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'})]);
-    if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok) throw new Error('load');
+    const [r, c, m, rk, pk, hd] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'}), fetch(DBH + '.json', {cache:'no-store'})]);
+    if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok || !hd.ok) throw new Error('load');
     const next = (await r.json()) || {};
     if(quiet && typing()){
-      const [raw0, m0, rk0, pk0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json()]);
-      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}]);
+      const [raw0, m0, rk0, pk0, hd0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json(), hd.json()]);
+      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}, hd0 || {}]);
       if(dataSig !== null && sig0 !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
       return;
     }
@@ -959,7 +1028,8 @@ async function load(quiet){
     meet = (await m.json()) || {};
     risk = (await rk.json()) || {};
     park = (await pk.json()) || {};
-    const sig = JSON.stringify([next, raw, meet, risk, park]);
+    hand = (await hd.json()) || {};
+    const sig = JSON.stringify([next, raw, meet, risk, park, hand]);
     if(quiet && dataSig !== null && sig !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
     dataSig = sig;
     if(!quiet) setSave('');
@@ -1387,6 +1457,7 @@ function renderMeet(){
   });
   document.querySelector('.navi[data-go="risk"] b').textContent = riskCount(wk) || '';
   document.querySelector('.navi[data-go="park"] b').textContent = parkActive() || '';
+  document.querySelector('.navi[data-go="hand"] b').textContent = handItems().length || '';
   if(inMeet()){ mDirty = true; return; }
   const who = me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>';
   const advOpts = '<option value="">No adviser</option>' + ADVISERS.map(a => `<option value="${key(a.name)}">${esc(a.name)}</option>`).join('');
@@ -1406,6 +1477,9 @@ function renderMeet(){
   const pv = document.getElementById('view-park');
   pv.innerHTML = parkHtml();
   bindPark(pv);
+  const hv = document.getElementById('view-hand');
+  hv.innerHTML = handHtml();
+  bindHand(hv);
   const rv = document.getElementById('view-risk');
   rv.innerHTML = vhead('Friday risk review', DESC.risk) + riskHtml();
   bindRisk(rv);
