@@ -501,8 +501,18 @@ h1{font-size:27px;background:linear-gradient(90deg,#e23950,#fd7a3a 30%,#6a5be0 7
 .navi[data-go=hand] i::before{content:"📌"}.msec.hand .vhead h2::before{content:"📌"}
 .mview.hand{--mc:var(--red)}
 .hcards{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
-.focus-cards{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
-.fcard{min-height:130px;justify-content:center;align-items:flex-start;gap:10px}
+.focus-cards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.fcard{gap:10px}
+.fcs{display:grid;gap:8px}
+.fc{background:var(--field);border-radius:10px;padding:8px 10px}
+.fch{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.fch b{color:var(--ink)}
+.fch .mdel{margin-left:auto}
+.fc p{margin:3px 0 0;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.fcadd{display:flex;gap:8px;align-items:flex-end;margin-top:auto}
+.fcadd textarea{flex:1;min-width:0}
+.fnew .ntitle{flex:1;min-width:0}
+.fcadd .madd-btn{border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:8px 14px;cursor:pointer}
 .fcard .fnum{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--cc);color:#fff;font-family:var(--display);font-weight:700;font-size:18px}
 .msec .fcard h3{margin:0;font-family:var(--display);font-size:22px;font-weight:700;color:var(--ink,#1d1d2b);text-transform:none;letter-spacing:0}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-4px) rotate(-6deg)}}
@@ -583,7 +593,6 @@ details.adone .cards{margin-top:8px}
 
 <div class="shell">
   <nav class="side" id="side" aria-label="Sections">
-    <p class="side-label">On leave</p>
     <button class="navi" data-go="hand" style="--nc:var(--red)"><i></i>EOY Handover<b></b></button>
     <p class="side-label">2027</p>
     <button class="navi" data-go="focus" style="--nc:var(--exc)"><i></i>2027 focus<b></b></button>
@@ -599,14 +608,7 @@ details.adone .cards{margin-top:8px}
     <button class="navi" data-go="kpi" style="--nc:var(--navy)"><i></i>KPI review<b></b></button>
   </nav>
   <main class="main">
-    <section class="mview msec focus" id="view-focus" data-view="focus" hidden>
-      <div class="vhead"><h2>2027 focus</h2><p>Our three focuses for 2027.</p></div>
-      <div class="cards focus-cards">
-        <div class="card fcard" style="--cc:var(--blue);--cbg:#e3edff"><span class="fnum">1</span><h3>Delegation</h3></div>
-        <div class="card fcard" style="--cc:var(--green);--cbg:#dcf6ea"><span class="fnum">2</span><h3>Change Management</h3></div>
-        <div class="card fcard" style="--cc:var(--orange);--cbg:#ffead9"><span class="fnum">3</span><h3>Monitor Effectiveness</h3></div>
-      </div>
-    </section>
+    <section class="mview msec focus" id="view-focus" data-view="focus" hidden></section>
     <section class="mview msec hand" id="view-hand" data-view="hand" hidden></section>
     <section class="mview msec tp" id="view-tp" data-view="tp"></section>
     <section class="mview msec act" id="view-act" data-view="act" hidden></section>
@@ -725,6 +727,87 @@ function bindPark(body){
     h.addEventListener('input', () => { const id = h.dataset.ptitle; if(!park[id]) return; park[id].title = h.textContent.trim(); clearTimeout(rTimers['p' + id]); rTimers['p' + id] = setTimeout(() => patch(id, {title:park[id].title, editedBy:me || '', editedAt:new Date().toISOString()}), 700); });
   });
   body.querySelectorAll('[data-pedit]').forEach(ed => ed.addEventListener('input', () => { const id = ed.dataset.pedit; if(!park[id]) return; park[id].text = valOf(ed); clearTimeout(rTimers['pe' + id]); rTimers['pe' + id] = setTimeout(() => patch(id, {text:park[id].text, editedBy:me || '', editedAt:new Date().toISOString()}), 700); }));
+}
+const DBF = ROOT + '/podc_focus';
+let focusB = {};
+const fdraft = {title:'', c:{}};
+const FCOL = [['var(--blue)', '#e3edff'], ['var(--green)', '#dcf6ea'], ['var(--orange)', '#ffead9'], ['var(--exc)', '#ebe8fc'], ['var(--red)', '#fde3e7']];
+function focusItems(){ return Object.entries(focusB || {}).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => Object.assign({id}, v)).sort((x, y) => String(x.at).localeCompare(String(y.at))); }
+function focusCard(i, n){
+  const cs = Object.entries(i.comments || {}).filter(([, c]) => c && c.text).sort((x, y) => String(x[1].at).localeCompare(String(y[1].at)));
+  const col = FCOL[n % FCOL.length];
+  return `<article class="card fcard" style="--cc:${col[0]};--cbg:${col[1]}">
+    <div class="ch"><span class="fnum">${n + 1}</span>${i.by === me ? `<button class="mdel" data-fdel="${esc(i.id)}" aria-label="Remove focus">Remove</button>` : ''}</div>
+    <h3 class="ctitle" contenteditable="true" data-ftitle="${esc(i.id)}" data-ph="Name this focus">${esc(i.title || '')}</h3>
+    <div class="fcs">${cs.map(([cid, c]) => `<div class="fc"><div class="fch"><b>${esc(String(c.by || '').split(' ')[0])}</b><span>${esc(when(c.at))}</span>${c.by === me ? `<button class="mdel" data-fcdel="${esc(cid)}" data-fid="${esc(i.id)}" aria-label="Remove comment">Remove</button>` : ''}</div><p>${esc(c.text)}</p></div>`).join('')}</div>
+    <div class="fcadd"><textarea rows="1" data-fcnew="${esc(i.id)}" aria-label="Add a comment" placeholder="Add a comment">${esc(fdraft.c[i.id] || '')}</textarea><button class="madd-btn" data-fcpost="${esc(i.id)}">Post</button></div>
+  </article>`;
+}
+function focusHtml(){
+  const list = focusItems();
+  return `<div class="vhead"><h2>2027 focus</h2><p>What we are focusing on in 2027. Add a focus or comment on one. <span class="vweek">${list.length} ${list.length === 1 ? 'focus' : 'focuses'}</span></p></div>
+    ${me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>'}
+    <div class="madd newcard fnew"><div class="nrow"><input class="ntitle" type="text" aria-label="New focus" placeholder="Add a new focus for 2027" value="${esc(fdraft.title)}"><button class="madd-btn">Add focus</button></div></div>
+    <div class="cards focus-cards">${list.length ? list.map(focusCard).join('') : '<div class="mempty">No focuses yet.</div>'}</div>`;
+}
+async function focusSave(method, path, body){
+  const r = await fetch(`${DBF}${path}.json`, {method, headers:{'Content-Type':'application/json'}, body:body ? JSON.stringify(body) : undefined});
+  if(!r.ok) throw new Error(r.status);
+  return method === 'POST' ? r.json() : null;
+}
+function needName(){ if(me) return false; setSave('Choose your name first', true); document.getElementById('me').focus(); return true; }
+function dropFocus(){ if(document.activeElement && document.activeElement.blur) document.activeElement.blur(); }
+async function focusAdd(){
+  const title = fdraft.title.trim();
+  if(!title || needName()) return;
+  const item = {title, by:me, at:new Date().toISOString()};
+  try{
+    const {name} = await focusSave('POST', '', item);
+    focusB[name] = item; fdraft.title = '';
+    setSave('Focus added'); dropFocus(); renderMeet();
+  }catch(e){ setSave('Not added', true); }
+}
+async function focusComment(id){
+  const text = String(fdraft.c[id] || '').trim();
+  if(!text || !focusB[id] || needName()) return;
+  const c = {text, by:me, at:new Date().toISOString()};
+  try{
+    const {name} = await focusSave('POST', '/' + id + '/comments', c);
+    if(focusB[id]) (focusB[id].comments = focusB[id].comments || {})[name] = c;
+    delete fdraft.c[id];
+    setSave('Comment added'); dropFocus(); renderMeet();
+  }catch(e){ setSave('Not added', true); }
+}
+function bindFocus(body){
+  const ti = body.querySelector('.fnew .ntitle');
+  ti.addEventListener('input', () => { fdraft.title = ti.value; });
+  ti.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); focusAdd(); } });
+  body.querySelector('.fnew .madd-btn').onclick = focusAdd;
+  body.querySelectorAll('[data-fcnew]').forEach(ta => {
+    const id = ta.dataset.fcnew;
+    fit(ta);
+    ta.addEventListener('input', () => { fdraft.c[id] = ta.value; fit(ta); });
+    ta.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); focusComment(id); } });
+  });
+  body.querySelectorAll('[data-fcpost]').forEach(b => b.onclick = () => focusComment(b.dataset.fcpost));
+  body.querySelectorAll('[data-fcdel]').forEach(b => b.onclick = () => { const id = b.dataset.fid, cid = b.dataset.fcdel; focusSave('DELETE', '/' + id + '/comments/' + cid).then(() => { if(focusB[id] && focusB[id].comments) delete focusB[id].comments[cid]; setSave('Comment removed'); renderMeet(); }).catch(() => setSave('Could not remove', true)); });
+  body.querySelectorAll('[data-fdel]').forEach(b => b.onclick = () => {
+    const id = b.dataset.fdel;
+    if(!confirm('Remove this focus and its comments?')) return;
+    clearTimeout(rTimers['f' + id]);
+    focusSave('DELETE', '/' + id).then(() => { delete focusB[id]; setSave('Focus removed'); renderMeet(); }).catch(() => setSave('Could not remove', true));
+  });
+  body.querySelectorAll('[data-ftitle]').forEach(h => {
+    const id = h.dataset.ftitle;
+    h.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); h.blur(); } });
+    h.addEventListener('paste', e => { e.preventDefault(); e.stopImmediatePropagation(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ')); }, true);
+    h.addEventListener('input', () => {
+      const title = h.textContent.trim();
+      if(!focusB[id] || !title) return;
+      focusB[id].title = title; setSave('Saving...'); clearTimeout(rTimers['f' + id]);
+      rTimers['f' + id] = setTimeout(() => focusSave('PATCH', '/' + id, {title}).then(() => setSave('Saved')).catch(() => setSave('Not saved', true)), 700);
+    });
+  });
 }
 const DBH = ROOT + '/podc_handover';
 let hand = {};
@@ -1007,12 +1090,12 @@ async function load(quiet){
   if(store){ render(); return; }
   if(!quiet) setSave('Loading...');
   try{
-    const [r, c, m, rk, pk, hd] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'}), fetch(DBH + '.json', {cache:'no-store'})]);
-    if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok || !hd.ok) throw new Error('load');
+    const [r, c, m, rk, pk, hd, fo] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'}), fetch(DBH + '.json', {cache:'no-store'}), fetch(DBF + '.json', {cache:'no-store'})]);
+    if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok || !hd.ok || !fo.ok) throw new Error('load');
     const next = (await r.json()) || {};
     if(quiet && typing()){
-      const [raw0, m0, rk0, pk0, hd0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json(), hd.json()]);
-      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}, hd0 || {}]);
+      const [raw0, m0, rk0, pk0, hd0, fo0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json(), hd.json(), fo.json()]);
+      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}, hd0 || {}, fo0 || {}]);
       if(dataSig !== null && sig0 !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
       return;
     }
@@ -1029,7 +1112,8 @@ async function load(quiet){
     risk = (await rk.json()) || {};
     park = (await pk.json()) || {};
     hand = (await hd.json()) || {};
-    const sig = JSON.stringify([next, raw, meet, risk, park, hand]);
+    focusB = (await fo.json()) || {};
+    const sig = JSON.stringify([next, raw, meet, risk, park, hand, focusB]);
     if(quiet && dataSig !== null && sig !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
     dataSig = sig;
     if(!quiet) setSave('');
@@ -1477,6 +1561,9 @@ function renderMeet(){
   const pv = document.getElementById('view-park');
   pv.innerHTML = parkHtml();
   bindPark(pv);
+  const fv = document.getElementById('view-focus');
+  fv.innerHTML = focusHtml();
+  bindFocus(fv);
   const hv = document.getElementById('view-hand');
   hv.innerHTML = handHtml();
   bindHand(hv);
