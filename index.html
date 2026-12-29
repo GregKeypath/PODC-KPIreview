@@ -579,6 +579,20 @@ h1{font-size:27px;background:linear-gradient(90deg,#e23950,#fd7a3a 30%,#6a5be0 7
 .cards > .card:hover{transform:translateY(-4px) rotate(0) scale(1.02)!important;z-index:2}
 .card::after{content:"";position:absolute;top:-9px;left:50%;width:54px;height:16px;margin-left:-27px;background:color-mix(in srgb,var(--cc) 30%,#fff);opacity:.75;transform:rotate(-3deg);border-radius:2px}
 .card{position:relative}
+.cards{display:flex;flex-wrap:wrap}
+.mview{grid-template-columns:minmax(0,1fr)}
+@media (max-width:560px){.newcard .nrow,.newcard .mrow{flex-wrap:wrap}.newcard .nrow .ntitle,.newcard .mrow select{flex:1 1 100%;min-width:0;max-width:100%}}
+.cards > .mempty{flex:1 1 100%}
+.cards > .card{flex:1 1 min(270px,100%);max-width:100%}
+.cards > .card[data-size=m]{flex:2 1 min(430px,100%)}
+.cards > .card[data-size=l]{flex:3 1 min(620px,100%)}
+.cards > .card[data-size=xl]{flex:1 1 100%}
+.cards > .card[data-size=half]{flex-basis:max(min(270px,100%),40%)}
+.cards > .card[data-size=one],.cards > .card[data-size=l],.cards > .card[data-size=xl]{transform:none}
+.cards > .card[data-size=xl]:hover{transform:none!important}
+.card[data-size=xl] .cbody > .rich-ed{columns:2 420px;column-gap:40px}
+.card[data-size=xl] .rich-ed li,.card[data-size=xl] .rich-ed tr{break-inside:avoid}
+.card[data-size=xl] .rich-ed p:has(+ ul){break-after:avoid}
 .cards > .mempty{font-size:15px;color:var(--muted)}
 .empty.yay{background:linear-gradient(90deg,#e3f8ef,#efedff,#fff3bf);color:var(--ink);font-weight:600;border:0}
 .hero{overflow:hidden}
@@ -1777,6 +1791,23 @@ function actSections(all, t){
       <div class="cards">${g.items.length ? g.items.map(i => meetItemHtml(i, t)).join('') : '<div class="mempty">Nothing open</div>'}</div></section>`;
   }).join('') + (done.length ? `<details class="adone"><summary>Completed (${done.length})</summary><div class="cards">${done.slice().sort((x, y) => String(y.at).localeCompare(String(x.at))).map(i => meetItemHtml(i, t)).join('')}</div></details>` : '');
 }
+function sizeCards(){
+  document.querySelectorAll('.cards > .card').forEach(card => {
+    const b = card.querySelector('.cbody') || card.querySelector('.fcs');
+    if(!b) return;
+    const parts = [...b.querySelectorAll('p,li,tr')].filter(e => !e.querySelector('p,li,tr'));
+    const lines = (parts.length ? parts.map(e => e.textContent) : [b.textContent]).reduce((n, t) => n + (t.trim() ? Math.ceil(t.trim().length / 45) : 0), 0);
+    let s = lines <= 6 ? 's' : lines <= 12 ? 'm' : lines <= 22 ? 'l' : 'xl';
+    if(s === 's' && b.querySelector('table')) s = 'm';
+    card.dataset.size = s;
+  });
+  document.querySelectorAll('.cards').forEach(box => {
+    let run = [];
+    const end = () => { if(run.length % 3 === 1) run.slice(-4).forEach(c => { c.dataset.size = run.length === 1 ? 'one' : 'half'; }); run = []; };
+    [...box.children].forEach(c => { if(c.dataset.size === 's') run.push(c); else end(); });
+    end();
+  });
+}
 function renderMeet(){
   const wk = iso(week);
   const items = meetItems(wk);
@@ -1820,6 +1851,7 @@ function renderMeet(){
   const rv = document.getElementById('view-risk');
   rv.innerHTML = vhead('Friday risk review', DESC.risk) + riskHtml();
   bindRisk(rv);
+  sizeCards();
 }
 function bindMeet(body){
   body.querySelectorAll('.madd').forEach(box => {
