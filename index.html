@@ -580,6 +580,8 @@ h1{font-size:27px;background:linear-gradient(90deg,#e23950,#fd7a3a 30%,#6a5be0 7
 .card::after{content:"";position:absolute;top:-9px;left:50%;width:54px;height:16px;margin-left:-27px;background:color-mix(in srgb,var(--cc) 30%,#fff);opacity:.75;transform:rotate(-3deg);border-radius:2px}
 .card{position:relative}
 .cards{display:flex;flex-wrap:wrap}
+.hcom{display:grid;gap:8px;min-width:0}
+.hcom .fcadd{margin-top:0}
 .mview{grid-template-columns:minmax(0,1fr)}
 @media (max-width:560px){.newcard .nrow,.newcard .mrow{flex-wrap:wrap}.newcard .nrow .ntitle,.newcard .mrow select{flex:1 1 100%;min-width:0;max-width:100%}}
 .cards > .mempty{flex:1 1 100%}
@@ -1070,19 +1072,63 @@ function bindProj(body){
 }
 const DBH = ROOT + '/podc_handover';
 let hand = {};
-const hdraft = {};
+const hdraft = {}, hcom = {};
+let hdoneOpen = false;
 function handItems(){ return Object.entries(hand || {}).filter(([, v]) => v && typeof v === 'object').map(([id, v]) => Object.assign({id}, v)).sort((x, y) => String(y.at).localeCompare(String(x.at))); }
+function handFoot(i){
+  const act = i.actId ? meetFind(i.actId) : null;
+  const first = n => esc(String(n || '').split(' ')[0]);
+  return `<label class="mtick" title="Done"><input type="checkbox" data-hdone="${esc(i.id)}" ${i.done ? 'checked' : ''} aria-label="Done"><span>Done</span></label>` + (act
+    ? `<span class="mtag">${act.done ? 'Action done' : 'In Actions'}${act.owner ? ' &middot; ' + first(act.owner) : ''}</span>`
+    : `<label class="mtick mtoact"><input type="checkbox" data-htoact="${esc(i.id)}"><span>Action</span></label><select class="mownsel" data-hown="${esc(i.id)}" aria-label="Owner"><option value="">Owner</option>${MANAGERS.map(m => `<option value="${m.name}" ${i.owner === m.name ? 'selected' : ''}>${m.name.split(' ')[0]}</option>`).join('')}</select>`)
+    + (i.done && i.doneAt ? `<span class="mtag mdoneat">Done ${esc(dayDate(i.doneAt))}${i.doneBy ? ' by ' + first(i.doneBy) : ''}</span>` : '');
+}
+function handComments(i){
+  const cs = Object.entries(i.comments || {}).filter(([, c]) => c && c.text).sort((x, y) => String(x[1].at).localeCompare(String(y[1].at)));
+  return `<div class="hcom">${cs.length ? `<div class="fcs">${cs.map(([cid, c]) => `<div class="fc"><div class="fch"><b>${esc(String(c.by || '').split(' ')[0])}</b><span>${esc(when(c.at))}</span>${c.by === me ? `<button class="mdel" data-hcdel="${esc(cid)}" data-hid="${esc(i.id)}" aria-label="Remove comment">Remove</button>` : ''}</div><p>${esc(c.text)}</p></div>`).join('')}</div>` : ''}
+    <div class="fcadd"><textarea rows="1" data-hcnew="${esc(i.id)}" aria-label="Add a comment" placeholder="Add a comment">${esc(hcom[i.id] || '')}</textarea><button class="madd-btn" data-hcpost="${esc(i.id)}">Post</button></div></div>`;
+}
+async function handComment(id){
+  const text = String(hcom[id] || '').trim();
+  if(!text || !hand[id] || needName()) return;
+  const c = {text, by:me, at:new Date().toISOString()};
+  try{
+    const {name} = await handSave('POST', '/' + id + '/comments', c);
+    if(hand[id]) (hand[id].comments = hand[id].comments || {})[name] = c;
+    delete hcom[id];
+    setSave('Comment added'); dropFocus(); renderMeet();
+  }catch(e){ setSave('Not added', true); }
+}
+async function handToAction(id){
+  const i = hand[id];
+  if(!i) return;
+  if(needName()){ renderMeet(); return; }
+  const wk = iso(week), item = {type:'act', title:i.title || '', text:i.text || '', cat:catOf(i.cat).id, by:me, at:new Date().toISOString(), fromHand:id};
+  if(i.owner) item.owner = i.owner;
+  try{
+    const r = await fetch(`${DBM}/${wk}.json`, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(item)});
+    if(!r.ok) throw new Error(r.status);
+    const {name} = await r.json();
+    (meet[wk] = meet[wk] || {})[name] = item;
+    await handSave('PATCH', '/' + id, {actId:name});
+    i.actId = name;
+    setSave('Added to Actions');
+  }catch(e){ setSave('Not added', true); }
+  renderMeet();
+}
 function handCard(i){
   const c = catOf(i.cat);
-  return `<article class="card cat-${c.id}">
+  return `<article class="card cat-${c.id} ${i.done ? 'done' : ''}">
     <div class="ch"><span class="cic">${catIcon(c)}</span><select class="ccat" data-hcat="${esc(i.id)}" aria-label="Category">${catOpts(c.id)}</select>${i.by === me ? `<button class="mdel" data-hdel="${esc(i.id)}" aria-label="Remove update">Remove</button>` : ''}</div>
     <h3 class="ctitle" contenteditable="true" data-htitle="${esc(i.id)}" data-ph="Add a title">${esc(i.title || '')}</h3>
     <div class="cbody">${richEdit(i.text, `<textarea rows="1" data-hedit="${esc(i.id)}" aria-label="Update details" placeholder="Add details"></textarea>`)}</div>
+    <div class="cfoot">${handFoot(i)}</div>
     <div class="cby">${esc(String(i.by || '').split(' ')[0])} &middot; ${esc(when(i.at))}${i.editedBy ? ` &middot; edited by ${esc(String(i.editedBy).split(' ')[0])}` : ''}</div>
+    ${handComments(i)}
   </article>`;
 }
 function handHtml(){
-  const list = handItems(), c = catOf(hdraft.cat);
+  const all = handItems(), list = all.filter(i => !i.done), done = all.filter(i => i.done), c = catOf(hdraft.cat);
   return `<div class="vhead"><h2>EOY Handover</h2><p>Updates for Carms while she is on leave, newest first. <span class="vweek">${list.length} ${list.length === 1 ? 'update' : 'updates'}</span></p></div>
     ${me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>'}
     <div class="madd newcard cat-${c.id}" data-hand="1">
@@ -1090,7 +1136,8 @@ function handHtml(){
       <textarea rows="3" class="mnew" placeholder="Details (optional). Press Enter for a new line, or start a line with - for dot points.">${esc(hdraft.text || '')}</textarea>
       <div class="mrow"><span class="mhint">Stays here, not linked to a week.</span><button class="madd-btn">Add update</button></div>
     </div>
-    <div class="cards hcards">${list.length ? list.map(handCard).join('') : '<div class="mempty">No updates yet. Carms can switch off 🏖️</div>'}</div>`;
+    <div class="cards hcards">${list.length ? list.map(handCard).join('') : `<div class="mempty">${done.length ? 'All done 🎉' : 'No updates yet. Carms can switch off 🏖️'}</div>`}</div>
+    ${done.length ? `<details class="adone hdone" ${hdoneOpen ? 'open' : ''}><summary>Completed (${done.length})</summary><div class="cards">${done.map(handCard).join('')}</div></details>` : ''}`;
 }
 async function handSave(method, path, body){
   const r = await fetch(`${DBH}${path}.json`, {method, headers:{'Content-Type':'application/json'}, body:body ? JSON.stringify(body) : undefined});
@@ -1123,6 +1170,19 @@ function bindHand(body){
   const patch = (id, p) => { if(!hand[id]) return Promise.resolve(); Object.assign(hand[id], p); setSave('Saving...'); return handSave('PATCH', '/' + id, p).then(() => setSave('Saved')).catch(() => setSave('Not saved', true)); };
   const later = (id, f, v) => { if(!hand[id]) return; hand[id][f] = v; setSave('Saving...'); const t = 'h' + f + id; clearTimeout(rTimers[t]); rTimers[t] = setTimeout(() => patch(id, {[f]:v, editedBy:me || '', editedAt:new Date().toISOString()}), 700); };
   body.querySelectorAll('[data-hcat]').forEach(s => s.onchange = () => { s.blur(); patch(s.dataset.hcat, {cat:s.value}).then(renderMeet); });
+  body.querySelectorAll('[data-hdone]').forEach(x => x.onchange = () => { const id = x.dataset.hdone, on = x.checked; x.blur(); patch(id, {done:on, doneAt:on ? new Date().toISOString() : null, doneBy:on ? me || '' : null}).then(renderMeet); });
+  body.querySelectorAll('[data-hown]').forEach(s => s.onchange = () => { s.blur(); patch(s.dataset.hown, {owner:s.value}); });
+  body.querySelectorAll('[data-htoact]').forEach(x => x.onchange = () => { if(!x.checked) return; x.disabled = true; x.blur(); handToAction(x.dataset.htoact); });
+  body.querySelectorAll('[data-hcnew]').forEach(t => {
+    const id = t.dataset.hcnew;
+    fit(t);
+    t.addEventListener('input', () => { hcom[id] = t.value; fit(t); });
+    t.addEventListener('keydown', e => { if(e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); handComment(id); } });
+  });
+  body.querySelectorAll('[data-hcpost]').forEach(b => b.onclick = () => handComment(b.dataset.hcpost));
+  body.querySelectorAll('[data-hcdel]').forEach(b => b.onclick = () => { const id = b.dataset.hid, cid = b.dataset.hcdel; handSave('DELETE', '/' + id + '/comments/' + cid).then(() => { if(hand[id] && hand[id].comments) delete hand[id].comments[cid]; setSave('Comment removed'); renderMeet(); }).catch(() => setSave('Could not remove', true)); });
+  const dn = body.querySelector('.hdone');
+  if(dn) dn.addEventListener('toggle', () => { hdoneOpen = dn.open; });
   body.querySelectorAll('[data-hdel]').forEach(b => b.onclick = () => { const id = b.dataset.hdel; ['title', 'text'].forEach(f => clearTimeout(rTimers['h' + f + id])); handSave('DELETE', '/' + id).then(() => { delete hand[id]; setSave('Update removed'); renderMeet(); }).catch(() => setSave('Could not remove', true)); });
   body.querySelectorAll('[data-htitle]').forEach(h => {
     h.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); h.blur(); } });
@@ -1761,7 +1821,7 @@ function meetItemHtml(i, t){
   const ownSel = attr => `<select class="mownsel" ${attr}="${esc(i.id)}" aria-label="Owner"><option value="">Owner</option>${MANAGERS.map(m => `<option value="${m.name}" ${i.owner === m.name ? 'selected' : ''}>${m.name.split(' ')[0]}</option>`).join('')}</select>`;
   const extra = t.id === 'tp'
     ? `<label class="mtick mtoact"><input type="checkbox" data-mtoact="${esc(i.id)}"><span>Action</span></label>${ownSel('data-mtpown')}`
-    : t.id === 'act' ? ownSel('data-mown') + (i.fromTp ? '<span class="mtag">From talking points</span>' : '') : '';
+    : t.id === 'act' ? ownSel('data-mown') + (i.fromTp ? '<span class="mtag">From talking points</span>' : i.fromHand ? '<span class="mtag">From EOY Handover</span>' : '') : '';
   return `<article class="card cat-${c.id} ${i.done ? 'done' : ''}">
     <div class="ch"><span class="cic">${catIcon(c)}</span><select class="ccat" data-mcat="${esc(i.id)}" aria-label="Category">${catOpts(c.id)}</select>${i.by === me ? `<button class="mdel" data-mdel="${esc(i.id)}" aria-label="Remove">Remove</button>` : ''}</div>
     <h3 class="ctitle" contenteditable="true" data-mtitle="${esc(i.id)}" data-ph="Add a title">${esc(i.title || '')}</h3>
@@ -1819,7 +1879,7 @@ function renderMeet(){
   document.querySelector('.navi[data-go="risk"] b').textContent = riskCount(wk) || '';
   document.querySelector('.navi[data-go="park"] b').textContent = parkActive() || '';
   document.querySelector('.navi[data-go="proj"] b').textContent = projActive() || '';
-  document.querySelector('.navi[data-go="hand"] b').textContent = handItems().length || '';
+  document.querySelector('.navi[data-go="hand"] b').textContent = handItems().filter(i => !i.done).length || '';
   if(inMeet()){ mDirty = true; return; }
   const who = me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>';
   const advOpts = '<option value="">No adviser</option>' + ADVISERS.map(a => `<option value="${key(a.name)}">${esc(a.name)}</option>`).join('');
