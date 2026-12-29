@@ -501,6 +501,39 @@ h1{font-size:27px;background:linear-gradient(90deg,#e23950,#fd7a3a 30%,#6a5be0 7
 .navi[data-go=hand] i::before{content:"📌"}.msec.hand .vhead h2::before{content:"📌"}
 .mview.hand{--mc:var(--red)}
 .hcards{grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr))}
+.navi[data-go=proj] i::before{content:"🗂️"}.msec.proj .vhead h2::before{content:"🗂️"}
+.pjs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(480px,100%),1fr));gap:16px;align-items:start}
+.pj{--jc:#5d636c;--jb:#eceef1;background:var(--panel);border:1px solid var(--line);border-top:5px solid var(--jc);border-radius:16px;padding:14px 16px;display:grid;gap:10px;min-width:0}
+.pj-doing{--jc:#3d68cc;--jb:#e7edfb}.pj-hold{--jc:#9a7400;--jb:#fff1c2}.pj-done{--jc:#1f9461;--jb:#e1f5ea}
+.pjtop{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pj select,.pj input,.pj textarea,.pjnew select,.pjnew [type=date]{font:inherit;font-size:13px;color:var(--ink);background:var(--field);border:1px solid transparent;border-radius:8px;padding:6px 8px;min-width:0}
+.pj .pjstat{background:var(--jb);color:var(--jc);font-weight:600;border-radius:999px;padding:6px 10px}
+.pjdue{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+.pjdue.late{color:var(--flag);font-weight:600}.pj .pjdue.late input{color:var(--flag);background:var(--flag-bg)}
+.pjx{margin-left:auto;background:none;border:0;border-radius:6px;padding:4px 7px;font:inherit;font-size:12px;color:var(--muted);cursor:pointer}
+.pjx:hover{color:var(--flag);background:var(--flag-bg)}
+.msec .pj .pjname{margin:0;font-family:var(--display);font-size:19px;font-weight:700;line-height:1.3;color:var(--ink);text-transform:none;letter-spacing:0;overflow-wrap:anywhere}
+.msec .pj .pjname{display:block;padding:0}
+.msec .pj .pjname::before{content:none}
+.msec .pj .pjname:empty::before{content:attr(data-ph);color:var(--faint);background:none;width:auto;height:auto;margin:0;box-shadow:none}
+.pj select,.pjnew select{width:auto;flex:none}
+.pj .pjt .pjx{font-size:17px;line-height:1;margin:0}
+.pjbar{display:flex;align-items:center;gap:10px;background:none;border:0;padding:2px 0;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;text-align:left}
+.pjbar b{color:var(--ink);font-weight:600}
+.pjtrack{flex:1;height:8px;border-radius:99px;background:var(--field);overflow:hidden}
+.pjtrack i{display:block;height:100%;border-radius:99px;background:var(--jc)}
+.pj textarea{resize:none;overflow:hidden;width:100%;line-height:1.4}
+.pjts{display:grid;gap:4px}
+.pjt{display:grid;grid-template-columns:18px minmax(0,1fr) auto auto auto;align-items:center;gap:6px;border-top:1px solid var(--line);padding-top:4px}
+.pjt [type=checkbox]{width:17px;height:17px;margin:0;accent-color:#1f9461;cursor:pointer}
+.pj .pjt textarea{background:none;font-size:14px}.pj .pjt textarea:focus{background:var(--field)}
+.pj .pjt select,.pj .pjt [type=date]{font-size:12px;padding:5px 6px}
+.pjt.done textarea{text-decoration:line-through;color:var(--muted)}
+.pjadd{display:flex;gap:8px}.pjadd input{flex:1}
+.pjadd .madd-btn{border:0;border-radius:999px;background:var(--ink);color:#fff;font:inherit;font-size:13px;font-weight:600;padding:7px 14px;cursor:pointer}
+.mview .pjnew{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pjnew .ntitle{flex:1 1 240px;min-width:0}
+.pjfin summary{cursor:pointer;font-weight:600;padding:8px 0}
+@media (max-width:560px){.pjt{grid-template-columns:18px minmax(0,1fr) auto}.pjt select{grid-column:2}.pjt .pjdue{grid-column:2}.pjt .pjx{grid-column:3;grid-row:1}}
 .focus-cards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
 .fcard{gap:10px}
 .fcs{display:grid;gap:8px}
@@ -597,6 +630,7 @@ details.adone .cards{margin-top:8px}
     <button class="navi" data-go="focus" style="--nc:var(--exc)"><i></i>2027 focus<b></b></button>
     <button class="navi" data-go="tp" style="--nc:var(--blue)"><i></i>Talking points<b></b></button>
     <button class="navi" data-go="act" style="--nc:var(--green)"><i></i>Actions<b></b></button>
+    <button class="navi" data-go="proj" style="--nc:var(--navy)"><i></i>Projects<b></b></button>
     <button class="navi" data-go="mn" style="--nc:var(--exc)"><i></i>Meeting notes<b></b></button>
     <button class="navi" data-go="park" style="--nc:var(--orange)"><i></i>Crazy 8's<b></b></button>
     <button class="navi" data-go="risk" style="--nc:var(--red)"><i></i>Risk review<b></b></button>
@@ -607,6 +641,7 @@ details.adone .cards{margin-top:8px}
     <section class="mview msec hand" id="view-hand" data-view="hand" hidden></section>
     <section class="mview msec tp" id="view-tp" data-view="tp"></section>
     <section class="mview msec act" id="view-act" data-view="act" hidden></section>
+    <section class="mview msec proj" id="view-proj" data-view="proj" hidden></section>
     <section class="mview msec mn" id="view-mn" data-view="mn" hidden></section>
     <section class="mview msec park" id="view-park" data-view="park" hidden></section>
     <section class="mview msec rr" id="view-risk" data-view="risk" hidden></section>
@@ -801,6 +836,118 @@ function bindFocus(body){
       if(!focusB[id] || !title) return;
       focusB[id].title = title; setSave('Saving...'); clearTimeout(rTimers['f' + id]);
       rTimers['f' + id] = setTimeout(() => focusSave('PATCH', '/' + id, {title}).then(() => setSave('Saved')).catch(() => setSave('Not saved', true)), 700);
+    });
+  });
+}
+const DBJ = ROOT + '/podc_projects';
+let proj = {};
+const jdraft = {title:'', owner:'', due:'', t:{}};
+const JSTAT = [{id:'todo', label:'Not started'}, {id:'doing', label:'In progress'}, {id:'hold', label:'On hold'}, {id:'done', label:'Done'}];
+const JOWN = ['Greg', 'Carms', 'Both'];
+const jstat = id => JSTAT.find(s => s.id === id) || JSTAT[0];
+const jshut = new Set((() => { try{ return JSON.parse(localStorage.getItem('podc_pjshut') || '[]'); }catch(e){ return []; } })());
+let jdoneOpen = false;
+function projItems(){
+  const rank = {doing:0, todo:1, hold:2, done:3};
+  return Object.entries(proj || {}).filter(([, v]) => v && typeof v === 'object' && v.at).map(([id, v]) => Object.assign({}, v, {id})).sort((x, y) => rank[jstat(x.status).id] - rank[jstat(y.status).id] || String(x.due || '9').localeCompare(String(y.due || '9')) || String(x.at).localeCompare(String(y.at)));
+}
+function projActive(){ return projItems().filter(p => p.status !== 'done').length; }
+function projTasks(p){ return Object.entries(p.tasks || {}).filter(([, t]) => t && t.at).map(([id, t]) => Object.assign({}, t, {id})).sort((x, y) => (x.done ? 1 : 0) - (y.done ? 1 : 0) || String(x.at).localeCompare(String(y.at))); }
+const jownOpts = v => '<option value="">Owner</option>' + JOWN.map(o => `<option ${o === v ? 'selected' : ''}>${o}</option>`).join('');
+const jlate = (due, done) => !done && due && due < iso(new Date());
+function projCard(p){
+  const ts = projTasks(p), n = ts.filter(t => t.done).length, st = jstat(p.status), done = st.id === 'done', shut = jshut.has(p.id), pc = ts.length ? Math.round(n / ts.length * 100) : 0, id = esc(p.id);
+  return `<article class="pj pj-${st.id}" data-pj="${id}">
+    <div class="pjtop"><select class="pjstat" data-jf="status" aria-label="Status">${JSTAT.map(s => `<option value="${s.id}" ${s.id === st.id ? 'selected' : ''}>${s.label}</option>`).join('')}</select><select data-jf="owner" aria-label="Project owner">${jownOpts(p.owner)}</select><label class="pjdue ${jlate(p.due, done) ? 'late' : ''}"><span>${jlate(p.due, done) ? 'Overdue' : 'Due'}</span><input type="date" data-jf="due" value="${esc(p.due || '')}"></label>${p.by === me ? '<button class="pjx" data-jdel>Remove</button>' : ''}</div>
+    <h3 class="pjname" contenteditable="true" data-jt="title" data-ph="Name this project">${esc(p.title || '')}</h3>
+    <button class="pjbar" data-jshut aria-expanded="${!shut}"><span class="pjtrack"><i style="width:${pc}%"></i></span><span>${ts.length ? `${n} of ${ts.length} tasks done` : 'No tasks yet'}</span><b>${shut ? 'Show' : 'Hide'}</b></button>
+    ${shut ? '' : `<textarea class="pjdesc" rows="1" data-jt="desc" aria-label="Project notes" placeholder="Add notes">${esc(p.desc || '')}</textarea>
+    <div class="pjts">${ts.map(t => `<div class="pjt ${t.done ? 'done' : ''}" data-tk="${esc(t.id)}"><input type="checkbox" data-tf="done" ${t.done ? 'checked' : ''} aria-label="Task done"><textarea rows="1" data-tf="text" aria-label="Task">${esc(t.text || '')}</textarea><select data-tf="owner" aria-label="Task owner">${jownOpts(t.owner)}</select><label class="pjdue ${jlate(t.due, t.done || done) ? 'late' : ''}"><input type="date" data-tf="due" aria-label="Task due date" value="${esc(t.due || '')}"></label><button class="pjx" data-tdel aria-label="Remove task">&times;</button></div>`).join('')}</div>
+    <div class="pjadd"><input type="text" data-tnew aria-label="New task" placeholder="Add a task and press Enter" value="${esc(jdraft.t[p.id] || '')}"><button class="madd-btn" data-tadd>Add</button></div>`}
+  </article>`;
+}
+function projHtml(){
+  const list = projItems(), live = list.filter(p => p.status !== 'done'), fin = list.filter(p => p.status === 'done');
+  return `<div class="vhead"><h2>Projects</h2><p>What we are working on, who has it and what is left to do. <span class="vweek">${live.length} active</span></p></div>
+    ${me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>'}
+    <div class="madd newcard pjnew"><input class="ntitle" type="text" aria-label="New project" placeholder="Add a new project" value="${esc(jdraft.title)}"><select aria-label="Owner">${jownOpts(jdraft.owner)}</select><label class="pjdue"><span>Due</span><input type="date" value="${esc(jdraft.due)}"></label><button class="madd-btn">Add project</button></div>
+    ${live.length ? `<div class="pjs">${live.map(projCard).join('')}</div>` : '<div class="mempty">No active projects. Add your first one above.</div>'}
+    ${fin.length ? `<details class="pjfin" ${jdoneOpen ? 'open' : ''}><summary>Completed (${fin.length})</summary><div class="pjs">${fin.map(projCard).join('')}</div></details>` : ''}`;
+}
+async function projSave(method, path, body){
+  const r = await fetch(`${DBJ}${path}.json`, {method, headers:{'Content-Type':'application/json'}, body:body ? JSON.stringify(body) : undefined});
+  if(!r.ok) throw new Error(r.status);
+  return method === 'POST' ? r.json() : null;
+}
+async function projAdd(){
+  const title = jdraft.title.trim();
+  if(!title || needName()) return;
+  const item = {title, status:'todo', owner:jdraft.owner, due:jdraft.due, by:me, at:new Date().toISOString()};
+  try{
+    const {name} = await projSave('POST', '', item);
+    proj[name] = item; jdraft.title = jdraft.owner = jdraft.due = '';
+    setSave('Project added'); dropFocus(); renderMeet();
+  }catch(e){ setSave('Not added', true); }
+}
+async function taskAdd(id){
+  const text = String(jdraft.t[id] || '').trim();
+  if(!text || !proj[id] || needName()) return;
+  const t = {text, done:false, by:me, at:new Date().toISOString()};
+  delete jdraft.t[id];
+  try{
+    const {name} = await projSave('POST', '/' + id + '/tasks', t);
+    if(proj[id]) (proj[id].tasks = proj[id].tasks || {})[name] = t;
+    setSave('Task added'); dropFocus(); renderMeet();
+    const next = document.querySelector(`[data-pj="${id}"] [data-tnew]`);
+    if(next) next.focus();
+  }catch(e){ jdraft.t[id] = text; setSave('Not added', true); }
+}
+function bindProj(body){
+  const nw = body.querySelector('.pjnew'), ti = nw.querySelector('.ntitle');
+  ti.addEventListener('input', () => { jdraft.title = ti.value; });
+  ti.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); projAdd(); } });
+  nw.querySelector('select').onchange = e => { jdraft.owner = e.target.value; };
+  nw.querySelector('[type=date]').onchange = e => { jdraft.due = e.target.value; };
+  nw.querySelector('.madd-btn').onclick = projAdd;
+  const fin = body.querySelector('.pjfin');
+  if(fin) fin.addEventListener('toggle', () => { jdoneOpen = fin.open; if(fin.open) fin.querySelectorAll('textarea').forEach(fit); });
+  const write = (path, p) => { setSave('Saving...'); return projSave('PATCH', path, p).then(() => setSave('Saved')).catch(() => setSave('Not saved', true)); };
+  body.querySelectorAll('[data-pj]').forEach(card => {
+    const id = card.dataset.pj, cur = () => proj[id];
+    card.querySelectorAll('[data-jf]').forEach(el => el.onchange = () => { if(!cur()) return; const p = {[el.dataset.jf]:el.value}; Object.assign(cur(), p); if(el.tagName === 'SELECT') el.blur(); write('/' + id, p); renderMeet(); });
+    card.querySelectorAll('[data-jt]').forEach(el => {
+      const f = el.dataset.jt, ed = el.isContentEditable, k = 'j' + f + id;
+      if(ed){
+        el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el.blur(); } });
+        el.addEventListener('paste', e => { e.preventDefault(); e.stopImmediatePropagation(); document.execCommand('insertText', false, (e.clipboardData.getData('text/plain') || '').replace(/\s+/g, ' ')); }, true);
+      } else fit(el);
+      el.addEventListener('input', () => {
+        const v = ed ? el.textContent.trim() : el.value;
+        if(!ed) fit(el);
+        if(!cur() || (ed && !v)) return;
+        cur()[f] = v; setSave('Saving...'); clearTimeout(rTimers[k]); rTimers[k] = setTimeout(() => { if(cur()) write('/' + id, {[f]:v}); }, 700);
+      });
+    });
+    card.querySelector('[data-jshut]').onclick = () => { jshut.has(id) ? jshut.delete(id) : jshut.add(id); try{ localStorage.setItem('podc_pjshut', JSON.stringify([...jshut])); }catch(e){} renderMeet(); };
+    const del = card.querySelector('[data-jdel]');
+    if(del) del.onclick = () => { if(!confirm('Remove this project and all its tasks?')) return; projSave('DELETE', '/' + id).then(() => { delete proj[id]; setSave('Project removed'); renderMeet(); }).catch(() => setSave('Could not remove', true)); };
+    const tn = card.querySelector('[data-tnew]');
+    if(tn){
+      tn.addEventListener('input', () => { jdraft.t[id] = tn.value; });
+      tn.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); taskAdd(id); } });
+      card.querySelector('[data-tadd]').onclick = () => taskAdd(id);
+    }
+    card.querySelectorAll('[data-tk]').forEach(row => {
+      const tid = row.dataset.tk, tk = () => ((proj[id] || {}).tasks || {})[tid], path = '/' + id + '/tasks/' + tid;
+      row.querySelectorAll('[data-tf]').forEach(el => {
+        const f = el.dataset.tf;
+        if(f === 'text'){
+          fit(el);
+          el.addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); el.blur(); } });
+          el.addEventListener('input', () => { fit(el); const v = el.value.trim(); if(!tk() || !v) return; tk().text = v; setSave('Saving...'); clearTimeout(rTimers['jt' + tid]); rTimers['jt' + tid] = setTimeout(() => { if(tk()) write(path, {text:v}); }, 700); });
+        } else el.onchange = () => { if(!tk()) return; const p = {[f]:f === 'done' ? el.checked : el.value}; Object.assign(tk(), p); if(f !== 'due') el.blur(); write(path, p); renderMeet(); };
+      });
+      row.querySelector('[data-tdel]').onclick = () => { clearTimeout(rTimers['jt' + tid]); projSave('DELETE', path).then(() => { if(tk()) delete proj[id].tasks[tid]; setSave('Task removed'); renderMeet(); }).catch(() => setSave('Could not remove', true)); };
     });
   });
 }
@@ -1085,12 +1232,12 @@ async function load(quiet){
   if(store){ render(); return; }
   if(!quiet) setSave('Loading...');
   try{
-    const [r, c, m, rk, pk, hd, fo] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'}), fetch(DBH + '.json', {cache:'no-store'}), fetch(DBF + '.json', {cache:'no-store'})]);
-    if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok || !hd.ok || !fo.ok) throw new Error('load');
+    const [r, c, m, rk, pk, hd, fo, pj] = await Promise.all([fetch(DB + '.json', {cache:'no-store'}), fetch(DBC + '.json', {cache:'no-store'}), fetch(DBM + '.json', {cache:'no-store'}), fetch(DBR + '.json', {cache:'no-store'}), fetch(DBP + '.json', {cache:'no-store'}), fetch(DBH + '.json', {cache:'no-store'}), fetch(DBF + '.json', {cache:'no-store'}), fetch(DBJ + '.json', {cache:'no-store'})]);
+    if(!r.ok || !c.ok || !m.ok || !rk.ok || !pk.ok || !hd.ok || !fo.ok || !pj.ok) throw new Error('load');
     const next = (await r.json()) || {};
     if(quiet && typing()){
-      const [raw0, m0, rk0, pk0, hd0, fo0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json(), hd.json(), fo.json()]);
-      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}, hd0 || {}, fo0 || {}]);
+      const [raw0, m0, rk0, pk0, hd0, fo0, pj0] = await Promise.all([c.json(), m.json(), rk.json(), pk.json(), hd.json(), fo.json(), pj.json()]);
+      const sig0 = JSON.stringify([next, raw0 || {}, m0 || {}, rk0 || {}, pk0 || {}, hd0 || {}, fo0 || {}, pj0 || {}]);
       if(dataSig !== null && sig0 !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
       return;
     }
@@ -1108,7 +1255,8 @@ async function load(quiet){
     park = (await pk.json()) || {};
     hand = (await hd.json()) || {};
     focusB = (await fo.json()) || {};
-    const sig = JSON.stringify([next, raw, meet, risk, park, hand, focusB]);
+    proj = (await pj.json()) || {};
+    const sig = JSON.stringify([next, raw, meet, risk, park, hand, focusB, proj]);
     if(quiet && dataSig !== null && sig !== dataSig && Date.now() - lastWrite > 90000 && window.hqUpdated) window.hqUpdated();
     dataSig = sig;
     if(!quiet) setSave('');
@@ -1536,6 +1684,7 @@ function renderMeet(){
   });
   document.querySelector('.navi[data-go="risk"] b').textContent = riskCount(wk) || '';
   document.querySelector('.navi[data-go="park"] b').textContent = parkActive() || '';
+  document.querySelector('.navi[data-go="proj"] b').textContent = projActive() || '';
   document.querySelector('.navi[data-go="hand"] b').textContent = handItems().length || '';
   if(inMeet()){ mDirty = true; return; }
   const who = me ? '' : '<div class="mwho">Choose your name in "Commenting as" at the top before adding anything.</div>';
@@ -1559,6 +1708,9 @@ function renderMeet(){
   const fv = document.getElementById('view-focus');
   fv.innerHTML = focusHtml();
   bindFocus(fv);
+  const jv = document.getElementById('view-proj');
+  jv.innerHTML = projHtml();
+  bindProj(jv);
   const hv = document.getElementById('view-hand');
   hv.innerHTML = handHtml();
   bindHand(hv);
